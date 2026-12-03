@@ -16,7 +16,7 @@ jobs:
       matrix:
         # macOS testing isn't strictly necessary
         # os: ['macos-15-intel', 'ubuntu-latest']
-        os: ['ubuntu-latest']
+        os: ['ubuntu-24.04']
 
         # swift: ['nightly-6.3', 'nightly-main']
         swift: ['nightly-6.3']
@@ -52,6 +52,13 @@ jobs:
 
       - name: "Build package for Android"
         run: skip android build --build-tests
+
+      - name: "Enable KVM"
+        if: runner.os == 'Linux'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: "Test Swift Package on Android"
         uses: reactivecircus/android-emulator-runner@v2
